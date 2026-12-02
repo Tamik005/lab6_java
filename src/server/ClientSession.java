@@ -45,8 +45,9 @@ public class ClientSession {
 
         try {
             if (request.startsWith("ADD_HEADPHONES ")) {
-                String name = request.substring("ADD_HEADPHONES ".length()).trim();
-                Headphones device = new Headphones(name);
+                Headphones device = new Headphones(
+                        request.substring("ADD_HEADPHONES ".length()).trim()
+                );
                 addDefaultTracks(device);
                 manager.addDevice(device);
                 return "Добавлено устройство с ID " + device.getId();
@@ -88,16 +89,20 @@ public class ClientSession {
 
             if (request.startsWith("ACTION|")) {
                 String[] fields = request.split("\\|", -1);
-                if (fields.length != 3) return "Ошибка формата команды ACTION";
+                if (fields.length != 3 && fields.length != 4) {
+                    return "Ошибка формата команды ACTION";
+                }
 
                 int id = Integer.parseInt(fields[1]);
                 PlaybackDevice device = manager.findById(id);
                 if (device == null) return "Устройство с ID " + id + " не найдено";
 
-                return DeviceActions.execute(device, fields[2]);
+                return fields.length == 3
+                        ? DeviceActions.execute(device, fields[2])
+                        : DeviceActions.execute(device, fields[2], fields[3]);
             }
         } catch (NumberFormatException e) {
-            return "ID или мощность должны быть целыми числами";
+            return "Числовой параметр должен быть целым числом";
         } catch (IllegalArgumentException | IllegalStateException e) {
             return "Ошибка действия: " + e.getMessage();
         }

@@ -51,6 +51,81 @@ public class DeviceActions {
         };
     }
 
+    public static String execute(PlaybackDevice device, String action, String argument) {
+        return switch (action) {
+            case "add-track" -> device.addTrack(argument);
+            case "remove-track" -> device.removeTrack(Integer.parseInt(argument));
+            case "select-track" -> {
+                device.selectTrack(argument);
+                yield "Выбран трек: " + device.getCurrentTrack();
+            }
+            case "set-name" -> {
+                device.setName(argument);
+                yield "Название изменено: " + device.getName();
+            }
+            case "set-volume" -> {
+                device.setVolume(Integer.parseInt(argument));
+                yield "Громкость: " + device.getVolume();
+            }
+
+            case "pair" -> device instanceof Headphones h
+                    ? h.pair(argument) : unsupported(action);
+            case "set-anc" -> device instanceof Headphones h
+                    ? h.setAncLevel(Integer.parseInt(argument)) : unsupported(action);
+
+            case "voice" -> device instanceof SmartSpeaker s
+                    ? s.voiceCommand(argument) : unsupported(action);
+            case "alarm" -> setAlarm(device, argument);
+            case "set-assistant" -> {
+                if (device instanceof SmartSpeaker s) {
+                    s.setAssistantName(argument);
+                    yield "Имя помощника изменено";
+                }
+                yield unsupported(action);
+            }
+            case "set-room" -> {
+                if (device instanceof SmartSpeaker s) {
+                    s.setRoom(argument);
+                    yield "Комната изменена";
+                }
+                yield unsupported(action);
+            }
+            case "set-watts" -> {
+                if (device instanceof SmartSpeaker s) {
+                    s.setPowerWatts(Integer.parseInt(argument));
+                    yield "Мощность изменена";
+                }
+                yield unsupported(action);
+            }
+
+            case "sleep-timer" -> device instanceof MusicApp app
+                    ? app.setSleepTimer(Integer.parseInt(argument)) : unsupported(action);
+            case "set-user" -> {
+                if (device instanceof MusicApp app) {
+                    app.setUserName(argument);
+                    yield "Имя пользователя изменено";
+                }
+                yield unsupported(action);
+            }
+
+            default -> "Неизвестное действие с параметром: " + action;
+        };
+    }
+
+    private static String setAlarm(PlaybackDevice device, String value) {
+        if (!(device instanceof SmartSpeaker speaker)) {
+            return unsupported("alarm");
+        }
+        String[] time = value.split(":", -1);
+        if (time.length != 2) {
+            return "Время укажите в формате ЧЧ:ММ";
+        }
+        return speaker.setAlarm(
+                Integer.parseInt(time[0]),
+                Integer.parseInt(time[1])
+        );
+    }
+
     private static String unsupported(String action) {
         return "Действие " + action + " не поддерживается этим устройством";
     }
