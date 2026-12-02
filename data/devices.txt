@@ -1,0 +1,35 @@
+Type: Headphones
+Name: Sony WH-1000XM5
+Volume: 25
+BatteryLevel: 82
+AncEnabled: true
+AncLevel: 7
+TransparencyMode: false
+PairedDevice: iPhone
+AmbientNoiseDb: 45
+Playlist: Song One, Song Two
+
+---
+Type: SmartSpeaker
+Name: Yandex Station
+AssistantName: Alice
+Room: Living Room
+PowerWatts: 58
+WifiConnected: true
+NightMode: false
+Volume: 40
+AlarmTime: 07:30
+Playlist: Song Three, Song Four
+
+---
+
+Type: MusicApp
+Name: Spotify
+UserName: Ivan
+Premium: true
+Volume: 60
+SleepTimerMinutes: 20
+PresetIndex: 2
+Playlist: Song Five, Song Six
+DownloadedTracks: Song Five
+LikedTracks: Song Six

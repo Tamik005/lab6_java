@@ -1,0 +1,15 @@
+out/
+target/
+*.class
+.DS_Store
+
+# Создаваемые журналы и файлы демонстрации
+data/*.csv
+data/*_demo.txt
+data/replace_source.txt
+data/replace_target.txt
+
+# Вложенная копия репозитория, не входящая в исходники проекта
+/Laba-5-Java-_-/
+
+.idea/
