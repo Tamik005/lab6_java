@@ -3,7 +3,9 @@ package server;
 import common.PacketHandler;
 import model.DeviceManager;
 import model.Headphones;
+import model.MusicApp;
 import model.PlaybackDevice;
+import model.SmartSpeaker;
 
 import java.io.IOException;
 import java.net.Socket;
@@ -14,9 +16,10 @@ public class ClientSession {
         try (Socket socket = client) {
             String request = PacketHandler.receiveMessage(socket.getInputStream());
             System.out.println("Запрос: " + request);
-
-            String response = processRequest(request, manager);
-            PacketHandler.sendMessage(socket.getOutputStream(), response);
+            PacketHandler.sendMessage(
+                    socket.getOutputStream(),
+                    processRequest(request, manager)
+            );
         } catch (IOException e) {
             System.err.println("Ошибка клиента: " + e.getMessage());
         }
@@ -40,31 +43,62 @@ public class ClientSession {
             }
         }
 
-        if (request.startsWith("ADD_HEADPHONES ")) {
-            try {
+        try {
+            if (request.startsWith("ADD_HEADPHONES ")) {
                 String name = request.substring("ADD_HEADPHONES ".length()).trim();
                 Headphones device = new Headphones(name);
-                device.addTrack("Кино — Группа крови");
-                device.addTrack("Queen — Bohemian Rhapsody");
-                device.addTrack("Daft Punk — Get Lucky");
+                addDefaultTracks(device);
                 manager.addDevice(device);
                 return "Добавлено устройство с ID " + device.getId();
-            } catch (IllegalArgumentException e) {
-                return "Ошибка добавления: " + e.getMessage();
             }
-        }
 
-        if (request.startsWith("REMOVE ")) {
-            try {
+            if (request.startsWith("ADD_SPEAKER|")) {
+                String[] fields = request.split("\\|", -1);
+                if (fields.length != 5) return "Ошибка: нужны название, помощник, комната и мощность";
+
+                int watts = Integer.parseInt(fields[4]);
+                SmartSpeaker device = new SmartSpeaker(
+                        fields[1], fields[2], fields[3], watts
+                );
+                addDefaultTracks(device);
+                manager.addDevice(device);
+                return "Добавлено устройство с ID " + device.getId();
+            }
+
+            if (request.startsWith("ADD_APP|")) {
+                String[] fields = request.split("\\|", -1);
+                if (fields.length != 4) return "Ошибка: нужны название, пользователь и премиум";
+
+                if (!fields[3].equals("true") && !fields[3].equals("false")) {
+                    return "Премиум должен быть true или false";
+                }
+
+                MusicApp device = new MusicApp(
+                        fields[1], fields[2], Boolean.parseBoolean(fields[3])
+                );
+                addDefaultTracks(device);
+                manager.addDevice(device);
+                return "Добавлено устройство с ID " + device.getId();
+            }
+
+            if (request.startsWith("REMOVE ")) {
                 int id = Integer.parseInt(request.substring("REMOVE ".length()).trim());
                 return manager.removeDevice(id)
                         ? "Устройство с ID " + id + " удалено"
                         : "Устройство с ID " + id + " не найдено";
-            } catch (NumberFormatException e) {
-                return "ID должен быть целым числом";
             }
+        } catch (NumberFormatException e) {
+            return "ID или мощность должны быть целыми числами";
+        } catch (IllegalArgumentException e) {
+            return "Ошибка данных: " + e.getMessage();
         }
 
         return "Неизвестная команда: " + request;
+    }
+
+    private static void addDefaultTracks(PlaybackDevice device) {
+        device.addTrack("Кино — Группа крови");
+        device.addTrack("Queen — Bohemian Rhapsody");
+        device.addTrack("Daft Punk — Get Lucky");
     }
 }

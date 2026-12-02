@@ -8,18 +8,36 @@ public class ClientMain {
             request = "GET_ALL";
         } else if (args.length == 1) {
             request = "GET_BY_ID " + args[0];
-        } else if (args.length == 2 && args[0].equals("add-headphones")) {
-            request = "ADD_HEADPHONES " + args[1];
         } else if (args.length == 2 && args[0].equals("remove")) {
             request = "REMOVE " + args[1];
+        } else if (args.length == 2 && args[0].equals("add-headphones")) {
+            request = "ADD_HEADPHONES " + args[1];
+        } else if (args.length == 5 && args[0].equals("add-speaker")) {
+            checkFields(args);
+            request = String.join("|", "ADD_SPEAKER", args[1], args[2], args[3], args[4]);
+        } else if (args.length == 4 && args[0].equals("add-app")) {
+            checkFields(args);
+            request = String.join("|", "ADD_APP", args[1], args[2], args[3]);
         } else {
-            System.out.println("Использование: ClientMain [ID]");
-            System.out.println("              ClientMain add-headphones \"Название\"");
-            System.out.println("              ClientMain remove ID");
+            System.out.println("Команды:");
+            System.out.println("  ClientMain                 — список");
+            System.out.println("  ClientMain ID              — устройство по ID");
+            System.out.println("  ClientMain remove ID");
+            System.out.println("  ClientMain add-headphones \"Название\"");
+            System.out.println("  ClientMain add-speaker \"Название\" \"Помощник\" \"Комната\" МОЩНОСТЬ");
+            System.out.println("  ClientMain add-app \"Название\" \"Пользователь\" true|false");
             return;
         }
 
         ClientConnection connection = new ClientConnection();
         System.out.println(connection.sendRequest(request));
+    }
+
+    private static void checkFields(String[] args) {
+        for (int i = 1; i < args.length; i++) {
+            if (args[i].contains("|")) {
+                throw new IllegalArgumentException("Символ | нельзя использовать в полях устройства");
+            }
+        }
     }
 }
