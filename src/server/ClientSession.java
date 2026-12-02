@@ -2,6 +2,7 @@ package server;
 
 import common.PacketHandler;
 import model.DeviceManager;
+import model.Headphones;
 import model.PlaybackDevice;
 
 import java.io.IOException;
@@ -34,6 +35,31 @@ public class ClientSession {
                 int id = Integer.parseInt(request.substring("GET_BY_ID ".length()).trim());
                 PlaybackDevice device = manager.findById(id);
                 return device == null ? "Устройство с ID " + id + " не найдено" : device.toString();
+            } catch (NumberFormatException e) {
+                return "ID должен быть целым числом";
+            }
+        }
+
+        if (request.startsWith("ADD_HEADPHONES ")) {
+            try {
+                String name = request.substring("ADD_HEADPHONES ".length()).trim();
+                Headphones device = new Headphones(name);
+                device.addTrack("Кино — Группа крови");
+                device.addTrack("Queen — Bohemian Rhapsody");
+                device.addTrack("Daft Punk — Get Lucky");
+                manager.addDevice(device);
+                return "Добавлено устройство с ID " + device.getId();
+            } catch (IllegalArgumentException e) {
+                return "Ошибка добавления: " + e.getMessage();
+            }
+        }
+
+        if (request.startsWith("REMOVE ")) {
+            try {
+                int id = Integer.parseInt(request.substring("REMOVE ".length()).trim());
+                return manager.removeDevice(id)
+                        ? "Устройство с ID " + id + " удалено"
+                        : "Устройство с ID " + id + " не найдено";
             } catch (NumberFormatException e) {
                 return "ID должен быть целым числом";
             }
