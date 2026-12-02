@@ -18,14 +18,11 @@ public class ClientMain {
         } else if (args.length == 4 && args[0].equals("add-app")) {
             checkFields(args);
             request = String.join("|", "ADD_APP", args[1], args[2], args[3]);
+        } else if (args.length == 3 && args[0].equals("action")) {
+            checkFields(args);
+            request = String.join("|", "ACTION", args[1], args[2]);
         } else {
-            System.out.println("Команды:");
-            System.out.println("  ClientMain                 — список");
-            System.out.println("  ClientMain ID              — устройство по ID");
-            System.out.println("  ClientMain remove ID");
-            System.out.println("  ClientMain add-headphones \"Название\"");
-            System.out.println("  ClientMain add-speaker \"Название\" \"Помощник\" \"Комната\" МОЩНОСТЬ");
-            System.out.println("  ClientMain add-app \"Название\" \"Пользователь\" true|false");
+            showHelp();
             return;
         }
 
@@ -36,8 +33,21 @@ public class ClientMain {
     private static void checkFields(String[] args) {
         for (int i = 1; i < args.length; i++) {
             if (args[i].contains("|")) {
-                throw new IllegalArgumentException("Символ | нельзя использовать в полях устройства");
+                throw new IllegalArgumentException("Символ | нельзя использовать в полях команды");
             }
         }
+    }
+
+    private static void showHelp() {
+        System.out.println("Команды:");
+        System.out.println("  ClientMain");
+        System.out.println("  ClientMain ID");
+        System.out.println("  ClientMain remove ID");
+        System.out.println("  ClientMain add-headphones \"Название\"");
+        System.out.println("  ClientMain add-speaker \"Название\" \"Помощник\" \"Комната\" МОЩНОСТЬ");
+        System.out.println("  ClientMain add-app \"Название\" \"Пользователь\" true|false");
+        System.out.println("  ClientMain action ID play|pause|stop|next|previous");
+        System.out.println("  ClientMain action ID shuffle|equalizer|random-equalizer");
+        System.out.println("  ClientMain action ID volume-up|volume-down|charge");
     }
 }

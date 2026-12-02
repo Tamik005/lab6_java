@@ -56,9 +56,8 @@ public class ClientSession {
                 String[] fields = request.split("\\|", -1);
                 if (fields.length != 5) return "Ошибка: нужны название, помощник, комната и мощность";
 
-                int watts = Integer.parseInt(fields[4]);
                 SmartSpeaker device = new SmartSpeaker(
-                        fields[1], fields[2], fields[3], watts
+                        fields[1], fields[2], fields[3], Integer.parseInt(fields[4])
                 );
                 addDefaultTracks(device);
                 manager.addDevice(device);
@@ -68,7 +67,6 @@ public class ClientSession {
             if (request.startsWith("ADD_APP|")) {
                 String[] fields = request.split("\\|", -1);
                 if (fields.length != 4) return "Ошибка: нужны название, пользователь и премиум";
-
                 if (!fields[3].equals("true") && !fields[3].equals("false")) {
                     return "Премиум должен быть true или false";
                 }
@@ -87,10 +85,21 @@ public class ClientSession {
                         ? "Устройство с ID " + id + " удалено"
                         : "Устройство с ID " + id + " не найдено";
             }
+
+            if (request.startsWith("ACTION|")) {
+                String[] fields = request.split("\\|", -1);
+                if (fields.length != 3) return "Ошибка формата команды ACTION";
+
+                int id = Integer.parseInt(fields[1]);
+                PlaybackDevice device = manager.findById(id);
+                if (device == null) return "Устройство с ID " + id + " не найдено";
+
+                return DeviceActions.execute(device, fields[2]);
+            }
         } catch (NumberFormatException e) {
             return "ID или мощность должны быть целыми числами";
-        } catch (IllegalArgumentException e) {
-            return "Ошибка данных: " + e.getMessage();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return "Ошибка действия: " + e.getMessage();
         }
 
         return "Неизвестная команда: " + request;
