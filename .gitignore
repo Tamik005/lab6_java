@@ -13,3 +13,5 @@ data/replace_target.txt
 /Laba-5-Java-_-/
 
 .idea/
+
+data/server-state.bin

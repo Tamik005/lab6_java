@@ -12,6 +12,12 @@ public abstract class PlaybackDevice implements java.io.Serializable {
     public static void ensureNextId(int existingId) {
         nextId = Math.max(nextId, existingId + 1);
     }
+    public static int currentNextId() {
+    return nextId;
+}
+public static void restoreNextId(int value) {
+    nextId = value;
+}
     protected static final Random random = new Random();
     protected final int id;
     protected final List<String> playlist;

@@ -22,6 +22,7 @@ public class ClientSession {
             System.out.println("Запрос: " + request);
 
             String response = processRequest(request, manager);
+            
 
             if (request.startsWith("ADD_")
                     || request.startsWith("REMOVE ")
@@ -37,7 +38,8 @@ public class ClientSession {
 
     private static String processRequest(String request, DeviceManager manager) {
       if (request.startsWith("READ_FILE|")
-        || request.startsWith("REPLACE_FILE|")) {
+        || request.startsWith("REPLACE_FILE|")
+        || request.startsWith("CSV_TICK|")) {
     return ServerFileCommands.execute(request);
 }
         if ("GET_ALL".equals(request)) {

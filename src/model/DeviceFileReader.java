@@ -145,7 +145,7 @@ public class DeviceFileReader {
 
         if (!result.errors.isEmpty()) previous.forEach(current::putIfAbsent);
 
-        Map<String, Map<String, String>> oldSnapshot = new LinkedHashMap<>(initialized ? previous : current);
+        Map<String, Map<String, String>> oldSnapshot = new LinkedHashMap<>(initialized ? previous : Map.of());
         if (initialized) matchRenamedDevices(oldSnapshot, current);
 
         List<String> rows = new ArrayList<>();
