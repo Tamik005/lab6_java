@@ -14,19 +14,31 @@ public class ClientSession {
             String request = PacketHandler.receiveMessage(socket.getInputStream());
             System.out.println("Запрос: " + request);
 
-            String response;
-            if ("GET_ALL".equals(request)) {
-                response = manager.getDevices().stream()
-                        .map(PlaybackDevice::toString)
-                        .collect(Collectors.joining("\n\n"));
-                if (response.isEmpty()) response = "Устройств нет";
-            } else {
-                response = "Неизвестная команда: " + request;
-            }
-
+            String response = processRequest(request, manager);
             PacketHandler.sendMessage(socket.getOutputStream(), response);
         } catch (IOException e) {
             System.err.println("Ошибка клиента: " + e.getMessage());
         }
+    }
+
+    private static String processRequest(String request, DeviceManager manager) {
+        if ("GET_ALL".equals(request)) {
+            String result = manager.getDevices().stream()
+                    .map(PlaybackDevice::toString)
+                    .collect(Collectors.joining("\n\n"));
+            return result.isEmpty() ? "Устройств нет" : result;
+        }
+
+        if (request.startsWith("GET_BY_ID ")) {
+            try {
+                int id = Integer.parseInt(request.substring("GET_BY_ID ".length()).trim());
+                PlaybackDevice device = manager.findById(id);
+                return device == null ? "Устройство с ID " + id + " не найдено" : device.toString();
+            } catch (NumberFormatException e) {
+                return "ID должен быть целым числом";
+            }
+        }
+
+        return "Неизвестная команда: " + request;
     }
 }
