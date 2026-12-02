@@ -36,6 +36,10 @@ public class ClientSession {
     }
 
     private static String processRequest(String request, DeviceManager manager) {
+      if (request.startsWith("READ_FILE|")
+        || request.startsWith("REPLACE_FILE|")) {
+    return ServerFileCommands.execute(request);
+}
         if ("GET_ALL".equals(request)) {
             String result = manager.getDevices().stream()
                     .map(PlaybackDevice::toString)
