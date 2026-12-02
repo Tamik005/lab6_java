@@ -17,17 +17,15 @@ public class ServerMain {
         }
         int port = Integer.parseInt(properties.getProperty("server.port"));
 
-        DeviceManager manager = new DeviceManager();
-        try (InputStream input = Files.newInputStream(Path.of("data/devices.txt"))) {
-            manager.loadFromFile(input);
-        }
+        ServerStorage storage = new ServerStorage();
+        DeviceManager manager = storage.load();
 
         try (ServerSocket server = new ServerSocket(port)) {
             System.out.println("Сервер слушает порт " + port);
 
             while (true) {
                 Socket client = server.accept();
-                ClientSession.handle(client, manager);
+                ClientSession.handle(client, manager, storage);
             }
         }
     }

@@ -6,8 +6,12 @@ import java.util.List;
 import java.util.Random;
 
 // Общие данные и действия всех воспроизводящих устройств.
-public abstract class PlaybackDevice {
+public abstract class PlaybackDevice implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private static int nextId = 1;
+    public static void ensureNextId(int existingId) {
+        nextId = Math.max(nextId, existingId + 1);
+    }
     protected static final Random random = new Random();
     protected final int id;
     protected final List<String> playlist;

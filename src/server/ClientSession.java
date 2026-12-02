@@ -12,14 +12,24 @@ import java.net.Socket;
 import java.util.stream.Collectors;
 
 public class ClientSession {
-    public static void handle(Socket client, DeviceManager manager) {
+    public static void handle(
+            Socket client,
+            DeviceManager manager,
+            ServerStorage storage
+    ) {
         try (Socket socket = client) {
             String request = PacketHandler.receiveMessage(socket.getInputStream());
             System.out.println("Запрос: " + request);
-            PacketHandler.sendMessage(
-                    socket.getOutputStream(),
-                    processRequest(request, manager)
-            );
+
+            String response = processRequest(request, manager);
+
+            if (request.startsWith("ADD_")
+                    || request.startsWith("REMOVE ")
+                    || request.startsWith("ACTION|")) {
+                storage.save(manager);
+            }
+
+            PacketHandler.sendMessage(socket.getOutputStream(), response);
         } catch (IOException e) {
             System.err.println("Ошибка клиента: " + e.getMessage());
         }
@@ -37,7 +47,9 @@ public class ClientSession {
             try {
                 int id = Integer.parseInt(request.substring("GET_BY_ID ".length()).trim());
                 PlaybackDevice device = manager.findById(id);
-                return device == null ? "Устройство с ID " + id + " не найдено" : device.toString();
+                return device == null
+                        ? "Устройство с ID " + id + " не найдено"
+                        : device.toString();
             } catch (NumberFormatException e) {
                 return "ID должен быть целым числом";
             }
@@ -55,10 +67,13 @@ public class ClientSession {
 
             if (request.startsWith("ADD_SPEAKER|")) {
                 String[] fields = request.split("\\|", -1);
-                if (fields.length != 5) return "Ошибка: нужны название, помощник, комната и мощность";
+                if (fields.length != 5) {
+                    return "Ошибка: нужны название, помощник, комната и мощность";
+                }
 
                 SmartSpeaker device = new SmartSpeaker(
-                        fields[1], fields[2], fields[3], Integer.parseInt(fields[4])
+                        fields[1], fields[2], fields[3],
+                        Integer.parseInt(fields[4])
                 );
                 addDefaultTracks(device);
                 manager.addDevice(device);
@@ -67,13 +82,16 @@ public class ClientSession {
 
             if (request.startsWith("ADD_APP|")) {
                 String[] fields = request.split("\\|", -1);
-                if (fields.length != 4) return "Ошибка: нужны название, пользователь и премиум";
+                if (fields.length != 4) {
+                    return "Ошибка: нужны название, пользователь и премиум";
+                }
                 if (!fields[3].equals("true") && !fields[3].equals("false")) {
                     return "Премиум должен быть true или false";
                 }
 
                 MusicApp device = new MusicApp(
-                        fields[1], fields[2], Boolean.parseBoolean(fields[3])
+                        fields[1], fields[2],
+                        Boolean.parseBoolean(fields[3])
                 );
                 addDefaultTracks(device);
                 manager.addDevice(device);
@@ -95,7 +113,9 @@ public class ClientSession {
 
                 int id = Integer.parseInt(fields[1]);
                 PlaybackDevice device = manager.findById(id);
-                if (device == null) return "Устройство с ID " + id + " не найдено";
+                if (device == null) {
+                    return "Устройство с ID " + id + " не найдено";
+                }
 
                 return fields.length == 3
                         ? DeviceActions.execute(device, fields[2])
