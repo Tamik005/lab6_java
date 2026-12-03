@@ -1,9 +1,7 @@
-import controller.MainController;
+import client.ClientMain;
 
 public class Main {
-    public static void main(String[] args) {
-        MainController controller = new MainController();
-        int code = controller.run(args);
-        if (code != 0) System.exit(code);
+    public static void main(String[] args) throws Exception {
+        ClientMain.main(args);
     }
 }

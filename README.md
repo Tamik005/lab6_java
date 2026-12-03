@@ -1,50 +1,48 @@
-# Лабораторная работа №5
+# Лабораторная работа №6 — TCP клиент и сервер
 
-Воспроизводящие устройства: наушники, умная колонка и музыкальное приложение.
-Требуется JDK 21. Структура MVC соответствует примеру лабораторной.
+Устройства: наушники, умная колонка, музыкальное приложение. Требуется JDK 21.
 
-## Структура
+Сервер хранит устройства, выполняет команды и сохраняет состояние в
+data/server-state.bin. Клиент отправляет запросы и выводит ответы.
+Адрес сервера и порт задаются в application.properties.
 
-- `src/Main.java` — точка входа.
-- `src/controller/MainController.java` — управление приложением и разбор аргументов.
-- `src/model/` — устройства и состояние; `DeviceFileReader.java` объединяет чтение, создание устройств, CSV и замену файлов.
-- `src/view/ConsoleView.java` — консольный ввод, вывод, меню и справка.
-- `data/` — входные файлы.
-- `pom.xml` — настройка Maven и точки входа исполняемого JAR.
+## Сборка
 
-## Сборка через IntelliJ IDEA
+Из корня проекта:
 
-1. Открыть папку `java_lab5` как проект. Если IDEA предлагает импорт Maven, подтвердить.
-2. В Project Structure выбрать Project SDK 21.
-3. Если панель Maven не появилась, нажать правой кнопкой по `pom.xml` и выбрать Add as Maven Project.
-4. В настройках Maven выбрать встроенный Maven — Bundled (Maven 3), а для Maven JDK — Project SDK 21.
-5. В правой панели Maven обновить проект кнопкой Reload All Maven Projects.
-6. Раскрыть `lab5 → Lifecycle`, выполнить `clean`, затем `package`.
-7. После BUILD SUCCESS появится `target/lab5-1.0-SNAPSHOT.jar`.
+    javac -d out $(find src -name '*.java')
 
-Wrapper не используется. Сборка не запускает приложение.
-При первой сборке Maven может потребоваться интернет для загрузки плагинов.
+В IntelliJ IDEA также можно выполнить Maven → Lifecycle → package.
+Результат: target/lab6-1.0-SNAPSHOT.jar.
 
-## Самостоятельный запуск JAR
+## Запуск
 
-Открыть терминал в корневой папке проекта и выполнить нужную команду:
+В первом терминале:
 
-```bash
-java -jar target/lab5-1.0-SNAPSHOT.jar --help
-java -jar target/lab5-1.0-SNAPSHOT.jar --menu
-java -jar target/lab5-1.0-SNAPSHOT.jar --read data/devices.txt
-java -jar target/lab5-1.0-SNAPSHOT.jar --watch data/devices.txt 3
-java -jar target/lab5-1.0-SNAPSHOT.jar --csv data/devices.txt data/changes.csv 3
-```
+    java -cp out server.ServerMain
 
-Замена содержимого существующего файла:
+Во втором терминале:
 
-```bash
-java -jar target/lab5-1.0-SNAPSHOT.jar --replace источник.txt назначение.txt
-```
+    java -cp out Main
+    java -cp out Main 2
+    java -cp out Main action 2 volume-up
+    java -cp out Main add-headphones "Новые наушники"
+    java -cp out Main --read data/devices.txt
+    java -cp out Main --replace источник.txt назначение.txt
+    java -cp out Main --watch data/devices.txt 3
+    java -cp out Main --csv data/devices.txt data/changes.csv 3
+    java -cp out Main --help
 
-Первым указывается источник, вторым — заменяемый файл.
-CSV записывает начальные значения и только изменившиеся свойства с отметкой времени.
-Период задаётся в секундах. Остановка циклических режимов — Ctrl+C.
-Без аргументов выводится справка. Для выхода из меню выбрать 0.
-Файл `data/devices_test.txt` предназначен для проверки обработки ошибок.
+Команды --watch и --csv повторяются до Ctrl+C. Пути к файлам
+относятся к компьютеру сервера. Для запуска JAR: сервер —
+java -cp target/lab6-1.0-SNAPSHOT.jar server.ServerMain;
+клиент — java -jar target/lab6-1.0-SNAPSHOT.jar с аргументами выше.
+
+## Сетевой обмен и Wireshark
+
+Используется TCP. Сообщение начинается с четырёх байт длины, затем
+передаётся текст UTF-8. Программа записывает данные частями до 1460 байт;
+границы записей могут не совпадать с границами TCP-сегментов.
+
+Для обмена через 127.0.0.1 в Wireshark выбрать lo0 и фильтр
+tcp.port == 8080. Видны установка соединения, запрос, ответ и закрытие.
